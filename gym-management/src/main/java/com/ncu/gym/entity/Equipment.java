@@ -28,5 +28,6 @@ public class Equipment {
     private LocalDateTime repairFinishTime;
     private BigDecimal repairCost;
     private String remark;
+    private LocalDate nextMaintain;
     private LocalDateTime createTime;
 }
