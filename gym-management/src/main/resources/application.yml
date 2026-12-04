@@ -23,7 +23,7 @@ spring:
     init:
       mode: always
       encoding: UTF-8
-      schema-locations: classpath:db/schema.sql
+      schema-locations: classpath:db/schema.sql,classpath:db/schema-v2-additions.sql
       data-locations: classpath:db/data.sql
   h2:
     console:
