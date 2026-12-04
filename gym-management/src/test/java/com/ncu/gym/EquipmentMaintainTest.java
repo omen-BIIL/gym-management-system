@@ -52,7 +52,7 @@ class EquipmentMaintainTest {
         form.setMaintainType("ROUTINE");
         form.setContent("跑带润滑、螺丝紧固");
         form.setCost(new BigDecimal("120.00"));
-        form.setOperator("张伟强");
+        form.setOperator("曹玉童");
         form.setNextDate(next);
         maintainService.record(id, form);
 

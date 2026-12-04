@@ -8,7 +8,7 @@
 
 -- 系统账号
 INSERT INTO sys_user (id, username, password, role, real_name, phone, status, create_time) VALUES
-(1,  'admin',    '9437757de048398b8fe94450943d562d4df424db5ae3d5b7e7aa1a32441e82a6', 'ADMIN',  '张伟强', '13906010001', 1, '2026-01-05 09:00:00'),
+(1,  'admin',    '9437757de048398b8fe94450943d562d4df424db5ae3d5b7e7aa1a32441e82a6', 'ADMIN',  '曹玉童', '13906010001', 1, '2026-01-05 09:00:00'),
 (2,  'member01', '97c4f77d2e0205d30f059dbe6fa29af72e5dc0178b8719736a94b0ee193822fc', 'MEMBER', '李明哲', '13806010002', 1, '2026-03-12 10:20:00'),
 (3,  'member02', '97c4f77d2e0205d30f059dbe6fa29af72e5dc0178b8719736a94b0ee193822fc', 'MEMBER', '王雨欣', '13806010003', 1, '2026-08-01 15:40:00'),
 (10, 'coach01',  '97c4f77d2e0205d30f059dbe6fa29af72e5dc0178b8719736a94b0ee193822fc', 'COACH',  '阮腾', '13906010010', 1, '2023-03-01 09:00:00'),
