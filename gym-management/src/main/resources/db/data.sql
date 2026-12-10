@@ -25,10 +25,10 @@ INSERT INTO coach (id, user_id, coach_no, name, gender, phone, specialty, coach_
 
 -- 卡类型（字典数据）
 INSERT INTO card_type (id, type_name, card_kind, valid_days, total_times, price, description, status, create_time) VALUES
-(1, '月卡',         'DURATION', 30,  0,  299.00,  '30 天内不限次参加团课，含体测一次', 1, '2026-01-05 09:10:00'),
-(2, '季卡',         'DURATION', 90,  0,  799.00,  '90 天内不限次参加团课，含体测两次', 1, '2026-01-05 09:10:00'),
-(3, '年卡',         'DURATION', 365, 0, 2599.00,  '365 天内不限次参加团课与自主训练', 1, '2026-01-05 09:10:00'),
-(4, '次卡（20 次）', 'TIMES',    0,  20, 1200.00, '计次卡，20 次团课，不限使用期限', 1, '2026-01-05 09:10:00');
+(1, '月卡',         'DURATION', 30,  0,  99.00,  '30 天内不限次参加团课，含体测一次', 1, '2026-01-05 09:10:00'),
+(2, '季卡',         'DURATION', 90,  0,  258.00,  '90 天内不限次参加团课，含体测两次', 1, '2026-01-05 09:10:00'),
+(3, '年卡',         'DURATION', 365, 0, 888.00,  '365 天内不限次参加团课与自主训练', 1, '2026-01-05 09:10:00'),
+(4, '次卡（20 次）', 'TIMES',    0,  20, 399.00, '计次卡，20 次团课，不限使用期限', 1, '2026-01-05 09:10:00');
 
 -- 会员持卡
 INSERT INTO member_card (id, card_no, member_id, card_type_id, start_date, end_date, total_times, remain_times, status, freeze_reason, renew_count, create_time) VALUES
@@ -37,8 +37,8 @@ INSERT INTO member_card (id, card_no, member_id, card_type_id, start_date, end_d
 
 -- 缴费流水
 INSERT INTO card_recharge (id, recharge_no, member_card_id, member_id, card_type_id, amount, pay_type, add_days, add_times, operator_id, create_time) VALUES
-(1, 'CR2026001', 1, 1, 3, 2599.00, 'WECHAT', 365, 0,  1, DATEADD('DAY', -30, CURRENT_TIMESTAMP)),
-(2, 'CR2026002', 2, 2, 4, 1200.00, 'ALIPAY', 0,   20, 1, DATEADD('DAY', -10, CURRENT_TIMESTAMP));
+(1, 'CR2026001', 1, 1, 3, 888.00, 'WECHAT', 365, 0,  1, DATEADD('DAY', -30, CURRENT_TIMESTAMP)),
+(2, 'CR2026002', 2, 2, 4, 399.00, 'ALIPAY', 0,   20, 1, DATEADD('DAY', -10, CURRENT_TIMESTAMP));
 
 -- 课程
 INSERT INTO course (id, course_name, course_type, difficulty, duration, capacity, price, coach_id, description, status, create_time) VALUES
