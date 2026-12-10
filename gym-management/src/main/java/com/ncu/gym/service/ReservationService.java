@@ -26,8 +26,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -254,7 +256,9 @@ public class ReservationService extends ServiceImpl<ReservationMapper, Reservati
         }
         qw.orderByDesc("id");
         IPage<Reservation> page = page(new Page<>(pageNum, pageSize), qw);
-        return page.convert(this::toVo);
+        Page<ReservationVO> result = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        result.setRecords(toVoBatch(page.getRecords()));
+        return result;
     }
 
     public List<ReservationVO> listByMember(Long memberId, String status) {
@@ -263,13 +267,92 @@ public class ReservationService extends ServiceImpl<ReservationMapper, Reservati
             qw.eq("status", status);
         }
         qw.orderByDesc("id");
-        return list(qw).stream().map(this::toVo).collect(Collectors.toList());
+        return toVoBatch(list(qw));
     }
 
     public List<ReservationVO> listBySchedule(Long scheduleId) {
         List<Reservation> list = list(new QueryWrapper<Reservation>()
                 .eq("schedule_id", scheduleId).orderByAsc("id"));
-        return list.stream().map(this::toVo).collect(Collectors.toList());
+        return toVoBatch(list);
+    }
+
+    /**
+     * 批量转 VO：把会员、排课、课程、教练各查一次再内存拼装，
+     * 取代原先逐行调用 getById 的写法（20 条记录原本要 80 次查询）。
+     */
+    public List<ReservationVO> toVoBatch(List<Reservation> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return new ArrayList<>();
+        }
+        Set<Long> memberIds = new HashSet<>();
+        Set<Long> scheduleIds = new HashSet<>();
+        for (Reservation r : rows) {
+            if (r.getMemberId() != null) {
+                memberIds.add(r.getMemberId());
+            }
+            if (r.getScheduleId() != null) {
+                scheduleIds.add(r.getScheduleId());
+            }
+        }
+        Map<Long, Member> memberMap = memberIds.isEmpty() ? Map.of()
+                : memberService.listByIds(memberIds).stream()
+                .collect(Collectors.toMap(Member::getId, Function.identity()));
+        Map<Long, CourseSchedule> scheduleMap = scheduleIds.isEmpty() ? Map.of()
+                : scheduleService.listByIds(scheduleIds).stream()
+                .collect(Collectors.toMap(CourseSchedule::getId, Function.identity()));
+
+        Set<Long> courseIds = new HashSet<>();
+        Set<Long> coachIds = new HashSet<>();
+        for (CourseSchedule s : scheduleMap.values()) {
+            if (s.getCourseId() != null) {
+                courseIds.add(s.getCourseId());
+            }
+            if (s.getCoachId() != null) {
+                coachIds.add(s.getCoachId());
+            }
+        }
+        Map<Long, Course> courseMap = courseIds.isEmpty() ? Map.of()
+                : courseService.listByIds(courseIds).stream()
+                .collect(Collectors.toMap(Course::getId, Function.identity()));
+        Map<Long, Coach> coachMap = coachIds.isEmpty() ? Map.of()
+                : coachService.listByIds(coachIds).stream()
+                .collect(Collectors.toMap(Coach::getId, Function.identity()));
+
+        List<ReservationVO> out = new ArrayList<>(rows.size());
+        for (Reservation r : rows) {
+            ReservationVO vo = new ReservationVO();
+            vo.setId(r.getId());
+            vo.setReserveNo(r.getReserveNo());
+            vo.setScheduleId(r.getScheduleId());
+            vo.setMemberId(r.getMemberId());
+            vo.setStatus(r.getStatus());
+            vo.setReserveTime(r.getReserveTime());
+            vo.setCheckInTime(r.getCheckInTime());
+            vo.setRemark(r.getRemark());
+            vo.setPositionNo(r.getPositionNo());
+            Member member = memberMap.get(r.getMemberId());
+            if (member != null) {
+                vo.setMemberName(member.getName());
+                vo.setMemberNo(member.getMemberNo());
+            }
+            CourseSchedule schedule = scheduleMap.get(r.getScheduleId());
+            if (schedule != null) {
+                vo.setClassDate(schedule.getClassDate());
+                vo.setStartTime(schedule.getStartTime());
+                vo.setEndTime(schedule.getEndTime());
+                vo.setRoom(schedule.getRoom());
+                Course course = courseMap.get(schedule.getCourseId());
+                if (course != null) {
+                    vo.setCourseName(course.getCourseName());
+                }
+                Coach coach = coachMap.get(schedule.getCoachId());
+                if (coach != null) {
+                    vo.setCoachName(coach.getName());
+                }
+            }
+            out.add(vo);
+        }
+        return out;
     }
 
     public ReservationVO toVo(Reservation r) {

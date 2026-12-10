@@ -1,0 +1,15 @@
+# 性能测试专用：独立内存库 + 压测数据集（300 会员 / 60 排课 / 600 预约）
+# 启动：java -jar target/gym-management.jar --spring.profiles.active=perf
+spring:
+  datasource:
+    url: jdbc:h2:mem:gymperf;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql,classpath:db/schema-v2-additions.sql
+      data-locations: classpath:db/data.sql,classpath:db/data-perf.sql
+mybatis-plus:
+  configuration:
+    # 性能测试时关掉 SQL 打印，避免日志 IO 影响计时
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

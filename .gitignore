@@ -12,6 +12,7 @@ exercises-dataset/videos/
 tools/*
 !tools/fetch_media_fast.py
 !tools/fetch_exercise_media.py
+!tools/perf-bench.sh
 assets/
 _plugin-backup-*/
 _probe.ps1
@@ -26,3 +27,4 @@ _probe.ps1
 .DS_Store
 Thumbs.db
 *.log
+.vscode/
